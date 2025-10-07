@@ -5,6 +5,9 @@ public class Main {
     public static final Map<Integer, Integer> sizeToFreq = new HashMap<>();
 
     public static void main(String[] agrs) throws InterruptedException, ExecutionException {
+        Thread findMaxRCount = new FindMaxRCountTask();
+        findMaxRCount.start();
+
         final ExecutorService threadPool = Executors.newFixedThreadPool(1000);
         final List<Future<?>> tasks = new ArrayList<>();
 
@@ -17,6 +20,7 @@ public class Main {
                 } else {
                     sizeToFreq.put(RCounter, sizeToFreq.get(RCounter) + 1);
                 }
+                sizeToFreq.notify();
             }
         };
 
@@ -27,6 +31,7 @@ public class Main {
         for (Future<?> task : tasks) {
             task.get();
         }
+        findMaxRCount.interrupt();
 
         threadPool.shutdown();
 
@@ -38,6 +43,7 @@ public class Main {
             }
         }
 
+        System.out.println();
         System.out.println("Самое частое количество повторений " + maxRCount + " (встретилось " + sizeToFreq.get(maxRCount) + " раз)");
         System.out.println("Другие размеры:");
 
